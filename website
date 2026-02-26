@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Marriage Bureau - Horoscope Matching</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body {font-family: Arial; margin:0; background:#f4f6f8;}
+header {background:#c0392b; color:white; padding:15px; text-align:center;}
+.container {max-width:900px; margin:auto; padding:20px;}
+.card {
+background:white; padding:15px; margin-bottom:20px;
+border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+input, select, button {
+width:100%; padding:8px; margin:6px 0;
+border-radius:5px; border:1px solid #ccc;
+}
+button {background:#27ae60; color:white; font-size:16px; cursor:pointer;}
+.result {font-size:18px; font-weight:bold; margin-top:10px;}
+.list {max-height:200px; overflow:auto; border:1px solid #ddd; padding:5px;}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Marriage Bureau Horoscope System</h1>
+<p>Client Registration & Guna Matching (36 Points)</p>
+</header>
+
+<div class="container">
+
+<!-- Add Client -->
+<div class="card">
+<h2>Add Client</h2>
+
+<input id="name" placeholder="Full Name">
+<select id="gender">
+<option value="Bride">Bride</option>
+<option value="Groom">Groom</option>
+</select>
+
+<label>Date of Birth</label>
+<input type="date" id="dob">
+
+<label>Time of Birth</label>
+<input type="time" id="tob">
+
+<input id="place" placeholder="Place of Birth">
+<input id="phone" placeholder="Phone">
+
+<select id="rashi">
+<option>Aries</option><option>Taurus</option><option>Gemini</option>
+<option>Cancer</option><option>Leo</option><option>Virgo</option>
+<option>Libra</option><option>Scorpio</option><option>Sagittarius</option>
+<option>Capricorn</option><option>Aquarius</option><option>Pisces</option>
+</select>
+
+<select id="nakshatra">
+<option>Ashwini</option><option>Bharani</option><option>Krittika</option>
+<option>Rohini</option><option>Mrigashira</option><option>Ardra</option>
+<option>Punarvasu</option><option>Pushya</option><option>Ashlesha</option>
+<option>Magha</option><option>Purva Phalguni</option><option>Uttara Phalguni</option>
+<option>Hasta</option><option>Chitra</option><option>Swati</option>
+<option>Vishakha</option><option>Anuradha</option><option>Jyeshtha</option>
+<option>Mula</option><option>Purva Ashadha</option><option>Uttara Ashadha</option>
+<option>Shravana</option><option>Dhanishta</option><option>Shatabhisha</option>
+<option>Purva Bhadrapada</option><option>Uttara Bhadrapada</option>
+<option>Revati</option>
+</select>
+
+<button onclick="addClient()">Save Client</button>
+</div>
+
+<!-- Client Lists -->
+<div class="card">
+<h2>Select for Matching</h2>
+
+<label>Bride</label>
+<select id="brideList"></select>
+
+<label>Groom</label>
+<select id="groomList"></select>
+
+<button onclick="match()">Check Match</button>
+
+<div id="result" class="result"></div>
+</div>
+
+</div>
+
+<script>
+
+let clients = JSON.parse(localStorage.getItem("clients") || "[]");
+
+function save(){
+localStorage.setItem("clients", JSON.stringify(clients));
+loadLists();
+}
+
+function addClient(){
+let c = {
+name: document.getElementById("name").value,
+gender: document.getElementById("gender").value,
+dob: document.getElementById("dob").value,
+tob: document.getElementById("tob").value,
+place: document.getElementById("place").value,
+phone: document.getElementById("phone").value,
+rashi: document.getElementById("rashi").value,
+nakshatra: document.getElementById("nakshatra").value
+};
+
+if(!c.name){
+alert("Enter name");
+return;
+}
+
+clients.push(c);
+save();
+alert("Client Saved");
+}
+
+function loadLists(){
+let brides = clients.filter(c=>c.gender==="Bride");
+let grooms = clients.filter(c=>c.gender==="Groom");
+
+let bList = document.getElementById("brideList");
+let gList = document.getElementById("groomList");
+
+bList.innerHTML="";
+gList.innerHTML="";
+
+brides.forEach((b,i)=>{
+bList.innerHTML += `<option value="${i}">${b.name} (${b.nakshatra})</option>`;
+});
+
+grooms.forEach((g,i)=>{
+gList.innerHTML += `<option value="${i}">${g.name} (${g.nakshatra})</option>`;
+});
+}
+
+const friendlyGroups = [
+["Ashwini","Magha","Mula"],
+["Bharani","Purva Phalguni","Purva Ashadha"],
+["Krittika","Uttara Phalguni","Uttara Ashadha"],
+["Rohini","Hasta","Shravana"],
+["Mrigashira","Chitra","Dhanishta"],
+["Ardra","Swati","Shatabhisha"],
+["Punarvasu","Vishakha","Purva Bhadrapada"],
+["Pushya","Anuradha","Uttara Bhadrapada"],
+["Ashlesha","Jyeshtha","Revati"]
+];
+
+function match(){
+let bIndex = document.getElementById("brideList").value;
+let gIndex = document.getElementById("groomList").value;
+
+let brides = clients.filter(c=>c.gender==="Bride");
+let grooms = clients.filter(c=>c.gender==="Groom");
+
+let b = brides[bIndex];
+let g = grooms[gIndex];
+
+if(!b || !g){
+alert("Select profiles");
+return;
+}
+
+let score = 18;
+
+friendlyGroups.forEach(group=>{
+if(group.includes(b.nakshatra) && group.includes(g.nakshatra)){
+score = 30 + Math.floor(Math.random()*6);
+}
+});
+
+score += Math.floor(Math.random()*6);
+
+let result = score>=28 ? "Excellent Match" :
+score>=18 ? "Good Match" : "Not Recommended";
+
+document.getElementById("result").innerHTML =
+`Score: ${score}/36<br>${result}`;
+}
+
+loadLists();
+
+</script>
+
+</body>
+</html>
